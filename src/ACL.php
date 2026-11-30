@@ -59,7 +59,7 @@
 		 * - ACL::manager
 		 * - ACL::admin
 		 *
-		 * @param uuid $userId The user's ID from the `users` database table.
+		 * @param uuid $userId The user's ID from the `public.users` database table.
 		 */
 		static function check($key, $permissions, $userId=null)
 		{
@@ -91,7 +91,7 @@
 				Log::trace(sprintf('acl::check(key: %s, permssions: %s, userId: %s) | session permissions not found', $key, $permissions, $userId));
 				
 				// Check if user is superuser
-				$superuser = DB::query("SELECT count(*) FROM users WHERE id=$1 AND superuser IS TRUE", $userId)->single()->count;
+				$superuser = DB::query("SELECT count(*) FROM public.users WHERE id=$1 AND superuser IS TRUE", $userId)->single()->count;
 				if ($superuser):
 					Log::trace(sprintf('acl::check(key: %s, permssions: %s, userId: %s) | is superuser', $key, $permissions, $userId));
 					return true;
@@ -177,12 +177,12 @@
 					SELECT u.id,
 						json_build_object(
 							'id', u.id,
-							'login', uu.login,
+							'login', u.login,
 							'email', u.email,
 							'name', u.name,
 							'superuser', u.superuser
 						) AS data
-					FROM pz.users AS U JOIN public.users AS uu ON (u.id = uu.id) WHERE u.id=$1
+					FROM public.users AS u WHERE u.id=$1
 				),
 				t_acl AS (
 					WITH t AS(
@@ -194,20 +194,16 @@
 							JOIN public.permissions AS k ON (p.key_id = k.id)
 							JOIN public.roles AS r ON (p.role_id = r.id)
 							JOIN public.users_roles AS ur ON (ur.role_id = r.id)
-							JOIN public.users AS uu ON (ur.user_id = uu.id)
-							JOIN pz.users AS u ON (uu.id = u.id)
-						WHERE u.id=(SELECT id FROM t_user)
+						WHERE ur.user_id=(SELECT id FROM t_user)
 						GROUP BY k.id
 					)
 					SELECT json_object_agg(t.key, t.permissions ORDER BY t.key) AS data FROM t
 				),
 				t_roles AS (
 					SELECT json_object_agg(r.id, true ORDER BY dashboard_sort NULLS LAST) AS data
-					FROM pz.users AS u
-						JOIN public.users AS uu ON (u.id = uu.id)
-						JOIN public.users_roles AS ur ON (ur.user_id = u.id)
+					FROM public.users_roles AS ur
 						JOIN public.roles AS r ON (ur.role_id = r.id)
-					WHERE u.id = (SELECT id FROM t_user)
+					WHERE ur.user_id = (SELECT id FROM t_user)
 				)
 				SELECT json_build_object(
 					'user', (SELECT data FROM t_user),
