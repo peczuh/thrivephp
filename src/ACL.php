@@ -90,13 +90,6 @@
 			else:
 				Log::trace(sprintf('acl::check(key: %s, permssions: %s, userId: %s) | session permissions not found', $key, $permissions, $userId));
 				
-				// Check if user is superuser
-				$superuser = DB::query("SELECT count(*) FROM public.users WHERE id=$1 AND superuser IS TRUE", $userId)->single()->count;
-				if ($superuser):
-					Log::trace(sprintf('acl::check(key: %s, permssions: %s, userId: %s) | is superuser', $key, $permissions, $userId));
-					return true;
-				endif;
-				
 				$permitted = DB::query("SELECT public.permissions_check($1::text, $2::integer::bit(6), $3::uuid)", $key, $permissions, $userId)->single()->permissions_check;
 				if ($permitted):
 					Log::trace(sprintf('acl::check(key: %s, permssions: %s, userId: %s) | grant found', $key, $permissions, $userId));
@@ -179,8 +172,7 @@
 							'id', u.id,
 							'login', u.login,
 							'email', u.email,
-							'name', u.name,
-							'superuser', u.superuser
+							'name', u.name
 						) AS data
 					FROM public.users AS u WHERE u.id=$1
 				),
