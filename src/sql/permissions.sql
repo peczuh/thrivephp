@@ -75,14 +75,6 @@ $function$;
 CREATE OR REPLACE FUNCTION public.permissions_check(key text, permissions bit, user_id uuid)
 RETURNS boolean LANGUAGE plpgsql AS $$
 begin
-	-- check for superuser
-	perform true from users as u where u.id=$3 and superuser is true;
-	
-	if (found) then
-		raise debug 'user is superuser';
-		return true;
-	end if;
-
 	-- check for user permissions
 	perform true
 	from public.roles_permissions as p
