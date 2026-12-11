@@ -1,5 +1,5 @@
 <?
-	namespace ThriveData\ThrivePHP;
+	namespace ThriveData\ThrivePHP\CURL;
 	
 	class CURL
 	{
@@ -114,16 +114,16 @@
 		}
 	}
 	
-	class CURLException extends ContextException {}
+	class Exception extends ContextException {}
 	
 	// curl error
-	class ExecuteException extends CURLException {}
+	class ExecuteException extends Exception {}
 	
 	// 1xx info
-	class InformationException extends CURLException {}
+	class InformationException extends Exception {}
 	
 	// 3xx redirection
-	class RedirectException extends CURLException {}
+	class RedirectException extends Exception {}
 	class MovedPermanently extends RedirectException {}   // 301
 	class MovedTemporarily extends RedirectException {}   // 302
 	class SeeOtherRedirect extends RedirectException {}   // 303
@@ -131,11 +131,11 @@
 	class PermanentRedirect extends RedirectException {}   // 308
 	
 	// 4xx client error
-	class RequestException extends CURLException {}
+	class RequestException extends Exception {}
 	class BadRequest extends RequestException {}   // 400
 	class Unauthorized extends RequestException {}   // 401
 	class NotFound extends RequestException {}   // 404
 	
 	// 5xx server error
-	class ResponseException extends CURLException {}
+	class ResponseException extends Exception {}
 	class InternalServerError extends ResponseException {}   // 500
